@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+.env
+# Node
+node_modules/
+dist/
+coverage/
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Additional environment files
+.env.*
+!.env.example
+# Additional caches and build files
+.vite/
+.mypy_cache/
+.ruff_cache/
+*.log
+# Private keys and certificates
+*.pem
+*.key
+
+# Local backup files
+*.backup
