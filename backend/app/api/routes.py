@@ -245,3 +245,53 @@ def ai_query(payload:dict,db:Session=Depends(get_db),u:User=Depends(current_user
 def users(db:Session=Depends(get_db),u:User=Depends(roles(*ADMIN))):return [{'id':x.id,'email':x.email,'full_name':x.full_name,'role':x.role,'active':x.is_active} for x in db.scalars(select(User)).all()]
 @router.get('/commodities')
 def commodities(db:Session=Depends(get_db),u:User=Depends(current_user)):return [{'id':c.id,'name':c.name,'category':c.category,'unit':c.default_unit} for c in db.scalars(select(Commodity).order_by(Commodity.name)).all()]
+# Crop production endpoints
+
+@router.get('/production/records')
+def production_records(
+    db: Session = Depends(get_db),
+    u: User = Depends(current_user),
+    district: str | None = None,
+    crop: str | None = None,
+    season: str | None = None,
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0)
+):
+    query = select(CropProductionRecord)
+
+    if district:
+        query = query.where(
+            CropProductionRecord.district.ilike(f'%{district}%')
+        )
+
+    if crop:
+        query = query.where(
+            CropProductionRecord.crop.ilike(f'%{crop}%')
+        )
+
+    if season:
+        query = query.where(
+            CropProductionRecord.season.ilike(f'%{season}%')
+        )
+
+    records = db.scalars(
+        query.order_by(
+            CropProductionRecord.district,
+            CropProductionRecord.crop,
+            CropProductionRecord.season
+        ).offset(offset).limit(limit)
+    ).all()
+
+    return [
+        {
+            'id': r.id,
+            'state': r.state,
+            'district': r.district,
+            'crop': r.crop,
+            'season': r.season,
+            'area': r.area,
+            'production': r.production,
+            'yield': r.yield_value
+        }
+        for r in records
+    ]
